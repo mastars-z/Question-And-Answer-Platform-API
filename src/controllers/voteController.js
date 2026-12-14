@@ -4,7 +4,7 @@ import { voteOnAnswer, voteOnQuestion } from "../services/voteService.js";
 export async function voteOnAnswerController(req, res) {
     const answerId = Number(req.params.answerId)
     const voteType = req.body.voteType
-    const authorId = Number(req.user.id)
+    const authorId = Number(req.user.userId)
     if(!Number.isInteger(answerId) || answerId <= 0 || !["UP", "DOWN"].includes(voteType)){
         return res.status(400).json({
             success: false,
@@ -27,7 +27,7 @@ export async function voteOnAnswerController(req, res) {
 export async function voteOnQuestionController(req, res) {
     const questionId = Number(req.params.questionId)
     const voteType = req.body.voteType
-    const authorId = Number(req.user.id)
+    const authorId = Number(req.user.userId)
     if(!Number.isInteger(questionId) || questionId <= 0 || !["UP", "DOWN"].includes(voteType)){
         return res.status(400).json({
             success: false,
