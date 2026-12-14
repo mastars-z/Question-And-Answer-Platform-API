@@ -4,19 +4,7 @@ CREATE TYPE "VoteType" AS ENUM ('UP', 'DOWN');
 -- CreateEnum
 CREATE TYPE "ReputationEventType" AS ENUM ('ANSWER_UPVOTED', 'ANSWER_DOWNVOTED', 'ANSWER_ACCEPTED', 'UPVOTE_REMOVED', 'DOWNVOTE_REMOVED');
 
--- CreateTable
-CREATE TABLE "User" (
-    "id" SERIAL NOT NULL,
 
-    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "Question" (
-    "id" SERIAL NOT NULL,
-
-    CONSTRAINT "Question_pkey" PRIMARY KEY ("id")
-);
 
 -- CreateTable
 CREATE TABLE "Answer" (
