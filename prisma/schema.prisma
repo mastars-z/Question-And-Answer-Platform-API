@@ -37,17 +37,19 @@ model User {
 }
 
 model Question {
-  id          Int           @id @default(autoincrement())
-  title       String
-  description String
-  authorId    Int
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  author      User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  tags        QuestionTag[]
-  answers     Answer[]
-  comments    Comment[]
-  votes       Vote[]
+  id               Int           @id @default(autoincrement())
+  title            String
+  description      String
+  authorId         Int
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  author           User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  tags             QuestionTag[]
+  answers          Answer[]
+  comments         Comment[]
+  votes            Vote[]
+  acceptedAnswerId Int?          @unique
+  acceptedAnswer   Answer?       @relation("AcceptedAnswer", fields: [acceptedAnswerId], references: [id], onDelete: SetNull)
 }
 
 model Tag {
@@ -92,6 +94,7 @@ model Answer {
   comments         Comment[]
   votes            Vote[]
   reputationEvents ReputationEvent[]
+  acceptedFor      Question?         @relation("AcceptedAnswer")
 
   question Question @relation(fields: [questionId], references: [id])
   author   User     @relation(fields: [authorId], references: [id])

@@ -1,4 +1,3 @@
-
 import { createAnswer, deleteAnswer, getAllAnswers, getAnswerById, updateAnswer } from "../services/answerService.js";
 
 
@@ -70,17 +69,25 @@ export async function getAnswerByIdController(req, res) {
 export async function updateAnswerController(req, res) {
     const answerId = Number(req.params.answerId)
     const content = req.body.content
+    const userId = Number(req.user.userId)
+    const userRole = req.user.role
     if(!Number.isInteger(answerId) || answerId <= 0 || typeof content !== "string" || content.trim().length === 0){
         return res.status(400).json({
             success: false,
             error: "Invalid answer id or request body content."
         })
     }
-    const updatedAnswer = await updateAnswer(answerId, content.trim())
+    const updatedAnswer = await updateAnswer(answerId, content.trim(), userId, userRole)
     if(!updatedAnswer){
         return res.status(404).json({
             success: false,
             error: "Answer not found."
+        })
+    }
+    if(updatedAnswer.forbidden === true){
+        return res.status(403).json({
+            success: false,
+            error: "You are not allowed to update this answer"
         })
     }
     return res.status(200).json({
@@ -91,17 +98,25 @@ export async function updateAnswerController(req, res) {
 
 export async function deleteAnswerController(req, res){
     const answerId = Number(req.params.answerId)
+    const userId = Number(req.user.userId)
+    const userRole = req.user.role
     if(!Number.isInteger(answerId) || answerId <= 0){
         return res.status(400).json({
             success: false,
             error: "Invalid answer id."
         })
     }
-    const deletedAnswer = await deleteAnswer(answerId)
+    const deletedAnswer = await deleteAnswer(answerId, userId, userRole)
     if(!deletedAnswer){
         return res.status(404).json({
             success: false,
             error: "Answer not found."
+        })
+    }
+    if(deletedAnswer.forbidden === true){
+        return res.status(403).json({
+            success: false,
+            error: "You are not allowed to delete this answer"
         })
     }
     return res.status(200).json({

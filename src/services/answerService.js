@@ -1,6 +1,4 @@
-import { tr } from "zod/locales"
 import {prisma} from "../config/database.js"
-import { VoteType } from "../generated/prisma/enums.js"
 
 export async function createAnswer(questionId, authorId, content){
     const questionExist = await prisma.question.findUnique({where: {id: questionId}})
@@ -48,18 +46,28 @@ export async function getAnswerById(answerId) {
     return {...answer, upVotes, downVotes}
 }
 
-export async function updateAnswer(answerId, content) {
+export async function updateAnswer(answerId, content, userId, userRole) {
     const answer = await prisma.answer.findUnique({where: {id: answerId}})
     if(!answer){
         return null
     }
-    return prisma.answer.update({where: {id: answerId}, data: {content}})
+    if(answer.authorId === userId || userRole === "ADMIN"){
+        return prisma.answer.update({where: {id: answerId}, data: {content}})
+    }
+    else{
+        return {forbidden: true}
+    }
 }
 
-export async function deleteAnswer(answerId) {
+export async function deleteAnswer(answerId, userId, userRole) {
     const answer = await prisma.answer.findUnique({where: {id: answerId}})
     if(!answer){
         return null
     }
-    return prisma.answer.delete({where: {id: answerId}})
+    if(answer.authorId === userId || userRole === "ADMIN"){
+        return prisma.answer.delete({where: {id: answerId}})
+    }
+    else{
+        return {forbidden: true}
+    }
 }
