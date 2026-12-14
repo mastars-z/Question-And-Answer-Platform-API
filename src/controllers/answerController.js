@@ -5,7 +5,7 @@ import { createAnswer, deleteAnswer, getAllAnswers, getAnswerById, updateAnswer 
 export async function createAnswerController(req, res){
     const questionId = Number(req.params.questionId)
     const content = req.body.content
-    const authorId = Number(req.user.id)
+    const authorId = Number(req.user.userId)
     if(!Number.isInteger(questionId) || questionId <= 0 || typeof content !== 'string' || content.trim().length === 0){
         return res.status(400).json({
             success: false,
