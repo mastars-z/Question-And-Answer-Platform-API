@@ -1,34 +1,67 @@
 import express from "express";
-import helmet from "helmet";
 import cors from "cors";
-import  { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import { rateLimit } from "express-rate-limit";
+import authRoutes from "./routes/auth.routes.js";
+import userRoutes from "./routes/user.routes.js";
+import questionRoutes from "./routes/question.routes.js";
+import tagRoutes from "./routes/tag.routes.js";
 import errorHandler from "./middleware/errorHandler.js";
 import notFound from "./middleware/notFound.js";
-import questionRoutes from "./routes/questionRoutes.js";
 import answerRoutes from "./routes/answerRoutes.js"
-import commentRoutes from "./routes/commentRoutes.js"
-import voteRoutes from "./routes/voteRoutes.js"
 
+const app = express();
 
-const app = express()
-app.use(helmet())
-app.use(cors({origin: "http://localhost:5173"}))
-app.use(rateLimit({
-    windowMs: 1000 * 60 * 15, 
-    limit: 100,
-    message: "Too many requests, try againg after 15 minute."
-}))
-app.use(express.json())
-app.get('/api/health', (req, res)=>{
-     return res.status(200).json({
-        success: true,
-        message: "Question and Answer API is running"
-    })})
-app.use("/api/questions", questionRoutes)
-app.use("/api/answers", answerRoutes)
+// Security middleware
+app.use(helmet());
 
+// Enable Cross-Origin Resource Sharing
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true,
+  })
+);
+
+// Parse incoming JSON requests
+app.use(express.json());
+
+// Parse URL-encoded request bodies
+app.use(express.urlencoded({ extended: true }));
+
+// Parse cookies
+app.use(cookieParser());
+
+// API rate limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+});
+
+app.use("/api", limiter);
+
+// Authentication routes
+app.use("/api/v1/auth", authRoutes);
+// User routes
+app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/questions", questionRoutes);
+app.use("/api/v1/tags", tagRoutes);
+// Answer route
+app.use("/api/v1/answers", answerRoutes)
+
+// Health check
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "KnowledgeHub API is running",
+  });
+});
+
+// not found and error-handler middleware
 app.use(notFound)
 app.use(errorHandler)
-
 
 export default app;

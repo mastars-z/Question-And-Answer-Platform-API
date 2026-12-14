@@ -1,6 +1,24 @@
-import {config} from "./config/index.js" 
-import app from "./app.js"
+import "dotenv/config";
+import app from "./app.js";
 
-app.listen(config.port, ()=>{
-    return console.log(`app listening on http://localhost:${config.port}`)
-})
+const PORT = process.env.PORT || 5000;
+
+const server = app.listen(PORT, () => {
+  console.log(`KnowledgeHub API running on port ${PORT}`);
+});
+
+// Handle unexpected server errors
+server.on("error", (error) => {
+  console.error("Server error:", error.message);
+  process.exit(1);
+});
+
+// Graceful shutdown
+process.on("SIGINT", () => {
+  console.log("Shutting down KnowledgeHub API...");
+
+  server.close(() => {
+    console.log("Server closed.");
+    process.exit(0);
+  });
+});
