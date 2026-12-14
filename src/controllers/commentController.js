@@ -4,7 +4,7 @@ import { createAnswerComment, getAnswerComments, createQuestionComment, getQuest
 export async function createAnswerCommentController(req, res) {
     const answerId = Number(req.params.answerId)
     const content = req.body.content
-    const authorId = Number(req.user.id)
+    const authorId = Number(req.user.userId)
     if(!Number.isInteger(answerId) || answerId <= 0 || typeof content !== "string" || content.trim().length === 0){
         return res.status(400).json({
             success: false,
@@ -48,7 +48,7 @@ export async function getAnswerCommentsController(req, res) {
 export async function createQuestionCommentController(req, res) {
     const questionId = Number(req.params.questionId)
     const content = req.body.content
-    const authorId = Number(req.user.id)
+    const authorId = Number(req.user.userId)
     if(!Number.isInteger(questionId) || questionId <= 0 || typeof content !== "string" || content.trim().length === 0){
         return res.status(400).json({
             success: false,
