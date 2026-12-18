@@ -74,11 +74,11 @@ const login = async (req, res) => {
       });
     }
 
-    // Check whether the account is blocked
-    if (user.isBlocked) {
+    // Check whether the account is blocked or deleted
+    if (user.isBlocked || user.role === "DELETED") {
       return res.status(403).json({
         success: false,
-        message: "Your account has been blocked",
+        message: "Your account has been blocked or unavailable.",
       });
     }
 
