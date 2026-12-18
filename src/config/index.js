@@ -13,5 +13,6 @@ export const config = {
     jwtSecret,
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || "1h",
     bcryptRounds: 10,
+    apiUrl: process.env.API_URL,
     databaseUrl
 }
