@@ -82,6 +82,7 @@ enum Role {
   USER
   ADMIN
   MODERATOR
+  DELETED
 }
 
 model Answer {
