@@ -97,7 +97,7 @@ model Answer {
   reputationEvents ReputationEvent[]
   acceptedFor      Question?         @relation("AcceptedAnswer")
 
-  question Question @relation(fields: [questionId], references: [id])
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   author   User     @relation(fields: [authorId], references: [id])
 }
 
@@ -111,8 +111,8 @@ model Comment {
   updatedAt  DateTime @updatedAt
 
   author   User      @relation(fields: [authorId], references: [id])
-  question Question? @relation(fields: [questionId], references: [id])
-  answer   Answer?   @relation(fields: [answerId], references: [id])
+  question Question? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer   Answer?   @relation(fields: [answerId], references: [id], onDelete: Cascade)
 }
 
 enum VoteType {
@@ -130,8 +130,8 @@ model Vote {
   updatedAt  DateTime @updatedAt
 
   author   User      @relation(fields: [authorId], references: [id])
-  question Question? @relation(fields: [questionId], references: [id])
-  answer   Answer?   @relation(fields: [answerId], references: [id])
+  question Question? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer   Answer?   @relation(fields: [answerId], references: [id], onDelete: Cascade)
 
   @@unique([authorId, answerId])
   @@unique([authorId, questionId])
@@ -158,5 +158,5 @@ model ReputationEvent {
 
   user   User    @relation("ReputationRecipient", fields: [userId], references: [id])
   actor  User?   @relation("ReputationActor", fields: [actorId], references: [id])
-  answer Answer? @relation(fields: [answerId], references: [id])
+  answer Answer? @relation(fields: [answerId], references: [id], onDelete: Cascade)
 }
