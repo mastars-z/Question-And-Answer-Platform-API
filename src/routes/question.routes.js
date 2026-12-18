@@ -1,34 +1,16 @@
-
 import express from "express";
 // Student A: Question controllers
-import {
-  createQuestion,
-  getQuestions,
-  getQuestionById,
-  updateQuestion,
-  deleteQuestion,
-} from "../controllers/question.controller.js";
+import {createQuestion, getQuestions, getQuestionById, updateQuestion, deleteQuestion} from "../controllers/question.controller.js";
 // Student B: Answer, comment, and vote controllers
-import {
-  createAnswerController,
-  getAllAnswersController,
-} from "../controllers/answerController.js";
-
-import {
-  createQuestionCommentController,
-  getQuestionCommentsController,
-} from "../controllers/commentController.js";
-
-import { voteOnQuestionController } from "../controllers/voteController.js";
+import {acceptAnswerController, createAnswerController, getAllAnswersController} from "../controllers/answer.controller.js";
+import {createQuestionCommentController, getQuestionCommentsController} from "../controllers/comment.controller.js";
+import { voteOnQuestionController } from "../controllers/vote.controller.js";
 
 //Middleware
 import authenticate from "../middleware/authenticate.js";
 import validate from "../middleware/validate.js";
 
-import {
-  createQuestionSchema,
-  updateQuestionSchema,
-} from "../validators/question.validator.js";
+import {createQuestionSchema, updateQuestionSchema} from "../validators/question.validator.js";
 
 const router = express.Router();
 
@@ -39,20 +21,10 @@ router.get("/", getQuestions);
 router.get("/:id", getQuestionById);
 
 // Create a question (authenticated users)
-router.post(
-  "/",
-  authenticate,
-  validate(createQuestionSchema),
-  createQuestion
-);
+router.post("/", authenticate, validate(createQuestionSchema),createQuestion);
 
 // Update your own question
-router.patch(
-  "/:id",
-  authenticate,
-  validate(updateQuestionSchema),
-  updateQuestion
-);
+router.patch("/:id", authenticate, validate(updateQuestionSchema), updateQuestion);
 
 // Delete your own question
 router.delete("/:id", authenticate, deleteQuestion);
@@ -68,5 +40,6 @@ router.post("/:questionId/comments", authenticate, createQuestionCommentControll
 
 // Vote on question
 router.post("/:questionId/vote", authenticate, voteOnQuestionController);
+router.patch("/:questionId/answers/:answerId/accept", authenticate, acceptAnswerController)
 
 export default router;

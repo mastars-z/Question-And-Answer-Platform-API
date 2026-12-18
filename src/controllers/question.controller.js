@@ -1,4 +1,3 @@
-
 import prisma from "../config/prisma.js";
 
 // Create a new question
