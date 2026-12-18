@@ -6,6 +6,7 @@ import {
   login,
   refreshAccessToken,
   logout,
+  verifyEmail
 } from "../controllers/auth.controller.js";
 
 import {
@@ -16,6 +17,9 @@ import {
 import validate from "../middleware/validate.js";
 
 const router = express.Router();
+
+// Verify Email
+router.get("/verify-email", verifyEmail);
 
 // Registration
 router.post("/register", validate(registerSchema), register);
