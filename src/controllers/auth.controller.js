@@ -1,12 +1,15 @@
 
 import prisma from "../config/prisma.js";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
+import { sendNotification } from "../services/notificationService.js";
 
 import {
   generateAccessToken,
   generateRefreshToken,
 } from "../utils/token.js";
 import jwt from "jsonwebtoken";
+
 
 // Register a new user
 const register = async (req, res) => {
@@ -24,6 +27,20 @@ const register = async (req, res) => {
       });
     }
 
+    // Generate a secure verification token
+    const verificationToken = crypto.randomBytes(32).toString("hex");
+
+    // Store only the hashed token in the database
+    const hashedVerificationToken = crypto
+      .createHash("sha256")
+      .update(verificationToken)
+      .digest("hex");
+
+    // Set token expiration to 24 hours
+    const verificationExpiry = new Date(
+      Date.now() + 24 * 60 * 60 * 1000
+    );
+
     const hashedPassword = await bcrypt.hash(password, 12);
 
     const user = await prisma.user.create({
@@ -31,6 +48,8 @@ const register = async (req, res) => {
         fullName,
         email,
         password: hashedPassword,
+        emailVerificationToken: hashedVerificationToken,
+        emailVerificationExpiry: verificationExpiry,
       },
       select: {
         id: true,
@@ -42,13 +61,104 @@ const register = async (req, res) => {
       },
     });
 
+    // Create the email verification link
+    const verificationLink =
+      `${process.env.API_BASE_URL}/api/v1/auth/verify-email?token=${verificationToken}`;
+
+    // Send the verification email
+    try {
+      await sendNotification(
+        email,
+        "Verify Your KnowledgeHub Account",
+        `Hello ${fullName},
+
+Thank you for registering with KnowledgeHub.
+
+Please verify your email address by clicking this link:
+
+${verificationLink}
+
+This link expires in 24 hours.
+
+If you did not create this account, please ignore this email.`
+      );
+    } catch (emailError) {
+      console.error("Verification email error:", emailError);
+
+      return res.status(503).json({
+        success: false,
+        message:
+          "Your account was created, but the verification email could not be sent. Please try again later.",
+      });
+    }
+
     return res.status(201).json({
       success: true,
-      message: "Registration successful",
+      message: "Registration successful. Please check your email to verify your account.",
       data: { user },
     });
   } catch (error) {
     console.error("Registration error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+
+ // Verify a user's email address
+const verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.query;
+
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: "Verification token is required",
+      });
+    }
+
+    // Hash the received token
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    // Find a user with a valid, unexpired token
+    const user = await prisma.user.findFirst({
+      where: {
+        emailVerificationToken: hashedToken,
+        emailVerificationExpiry: {
+          gt: new Date(),
+        },
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Verification link is invalid or expired",
+      });
+    }
+
+    // Mark the email as verified
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isEmailVerified: true,
+        emailVerificationToken: null,
+        emailVerificationExpiry: null,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Email verified successfully. You can now log in.",
+    });
+  } catch (error) {
+    console.error("Email verification error:", error);
 
     return res.status(500).json({
       success: false,
@@ -94,6 +204,14 @@ const login = async (req, res) => {
         message: "Invalid email or password",
       });
     }
+
+    // Check whether the user's email is verified
+if (!user.isEmailVerified) {
+  return res.status(403).json({
+    success: false,
+    message: "Please verify your email address before logging in.",
+  });
+}
 
     // Generate tokens
     const accessToken = generateAccessToken(user);
@@ -180,16 +298,24 @@ const refreshAccessToken = async (req, res) => {
     }
 
     // Find the associated user
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-    });
+const user = await prisma.user.findUnique({
+  where: { id: decoded.userId },
+});
 
-    if (!user || user.isBlocked) {
-      return res.status(403).json({
-        success: false,
-        message: "Account is unavailable",
-      });
-    }
+if (!user || user.isBlocked) {
+  return res.status(403).json({
+    success: false,
+    message: "Account is unavailable",
+  });
+}
+
+// Check whether the user's email is verified
+if (!user.isEmailVerified) {
+  return res.status(403).json({
+    success: false,
+    message: "Please verify your email address before refreshing your token.",
+  });
+}
 
     // Generate new tokens
     const newAccessToken = generateAccessToken(user);
@@ -277,6 +403,7 @@ const logout = async (req, res) => {
 
 export {
   register,
+  verifyEmail,
   login,
   refreshAccessToken,
   logout,

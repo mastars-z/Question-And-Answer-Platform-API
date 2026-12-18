@@ -1,7 +1,8 @@
 
 import jwt from "jsonwebtoken";
+import prisma from "../config/prisma.js";
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   try {
     // Get the access token from the Authorization header
     const authHeader = req.headers.authorization;
@@ -21,17 +22,62 @@ const authenticate = (req, res, next) => {
       process.env.ACCESS_TOKEN_SECRET
     );
 
-    // Attach authenticated user information to the request
+    // Find the user's current account information
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: {
+        id: true,
+        role: true,
+        isBlocked: true,
+        isEmailVerified: true,
+      },
+    });
+
+    // Check whether the account exists
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User account not found",
+      });
+    }
+
+    // Check whether the account is blocked
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked",
+      });
+    }
+
+    // Check whether the email is verified
+    if (!user.isEmailVerified) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email address",
+      });
+    }
+
+    // Attach current user information to the request
     req.user = {
-      userId: decoded.userId,
-      role: decoded.role,
+      userId: user.id,
+      role: user.role,
     };
 
     next();
   } catch (error) {
-    return res.status(401).json({
+    if (error.name === "JsonWebTokenError" ||
+        error.name === "TokenExpiredError") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired access token",
+      });
+    }
+
+    console.error("Authentication error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired access token",
+      message: "Internal server error",
     });
   }
 };

@@ -3,6 +3,7 @@ import express from "express";
 
 import {
   register,
+  verifyEmail,
   login,
   refreshAccessToken,
   logout,
@@ -19,6 +20,7 @@ const router = express.Router();
 
 // Registration
 router.post("/register", validate(registerSchema), register);
+router.get("/verify-email", verifyEmail);
 
 // Login
 router.post("/login", validate(loginSchema), login);
