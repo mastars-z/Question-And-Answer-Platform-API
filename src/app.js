@@ -9,7 +9,8 @@ import questionRoutes from "./routes/question.routes.js";
 import tagRoutes from "./routes/tag.routes.js";
 import errorHandler from "./middleware/errorHandler.js";
 import notFound from "./middleware/notFound.js";
-import answerRoutes from "./routes/answerRoutes.js"
+import answerRoutes from "./routes/answer.routes.js"
+import adminRoutes from "./routes/admin.routes.js"
 
 const app = express();
 
@@ -51,6 +52,8 @@ app.use("/api/v1/questions", questionRoutes);
 app.use("/api/v1/tags", tagRoutes);
 // Answer route
 app.use("/api/v1/answers", answerRoutes)
+// Admin routes
+app.use("/api/v1/admin", adminRoutes)
 
 // Health check
 app.get("/", (req, res) => {
