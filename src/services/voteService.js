@@ -1,4 +1,3 @@
-import { record } from "zod"
 import {prisma} from "../config/database.js"
 
 export async function voteOnAnswer(answerId, authorId, voteType){
@@ -33,10 +32,12 @@ export async function voteOnAnswer(answerId, authorId, voteType){
                 userId: answer.authorId, 
                 actorId: authorId,
                 answerId,
-                eventType: voteType === "UP"? "ANSWER_UPVOTED": "ANSWER_DOWNVOTED",
+                eventType: voteType === "UP" ? "ANSWER_UPVOTED" : "ANSWER_DOWNVOTED" ,
                 points: reputationChange
             }})
+            await tx.user.update({where: {id: answer.authorId}, data: {reputation: {increment: reputationChange}}})
         }
+         
         return vote
     })  
 }
@@ -47,6 +48,7 @@ export async function voteOnQuestion(questionId, authorId, voteType){
         return null
     }
     return prisma.vote.upsert({
-        where: {authorId, questionId}, update: {voteType: voteType}, create: {questionId, authorId, voteType}
+        where: {authorId_questionId : {authorId, questionId}}, update: {voteType}, create: {questionId, authorId, voteType}
     })
+    
 }
