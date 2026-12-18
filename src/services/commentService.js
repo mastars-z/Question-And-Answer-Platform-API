@@ -17,7 +17,7 @@ export async function getAnswerComments(answerId) {
     if(!answer){
         return null
     }
-    return prisma.comment.findMany({where: {answerId}})
+    return prisma.comment.findMany({where: {answerId}, orderBy: {createdAt: "asc"}})
 }
 export async function createQuestionComment(questionId, authorId, content) {
     const question = await prisma.question.findUnique({where: {id: questionId}})
@@ -36,5 +36,5 @@ export async function getQuestionComments(questionId) {
     if(!question){
         return null
     }
-    return prisma.comment.findMany({where: {questionId}})
+    return prisma.comment.findMany({where: {questionId}, orderBy: {createdAt: "asc"}})
 }
