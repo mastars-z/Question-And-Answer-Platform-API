@@ -1,5 +1,4 @@
-import { createAnswer, deleteAnswer, getAllAnswers, getAnswerById, updateAnswer } from "../services/answerService.js";
-
+import { createAnswer, deleteAnswer, getAllAnswers, getAnswerById, updateAnswer, acceptAnswer } from "../services/answerService.js";
 
 export async function createAnswerController(req, res){
     const questionId = Number(req.params.questionId)
@@ -122,5 +121,34 @@ export async function deleteAnswerController(req, res){
     return res.status(200).json({
         success: true,
         data : deletedAnswer
+    })
+}
+
+export async function acceptAnswerController(req, res) {
+    const questionId = Number(req.params.questionId)
+    const answerId = Number(req.params.answerId)
+    const userId = Number(req.user.userId )
+    if(!Number.isInteger(questionId) || questionId <= 0 || !Number.isInteger(answerId) || answerId <= 0){
+        return res.status(400).json({
+            success: false,
+            error: "Invalid answer or question id."
+        })
+    }
+    const data = await acceptAnswer(questionId, answerId, userId)
+    if(data.doesExist === false){
+        return res.status(404).json({
+            success: false,
+            error: "Answer or Question not found."
+        })
+    }
+    if(data.forbidden === true){
+        return res.status(403).json({
+            success: false,
+            error: "You are not allowed to accept this answer"
+        })
+    }
+    return res.status(200).json({
+        success: true,
+        data
     })
 }
