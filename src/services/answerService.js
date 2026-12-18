@@ -132,6 +132,9 @@ export async function acceptAnswer(questionId, answerId, userId){
                 // when replacing answer
                 if(question.acceptedAnswerId){
                     const previousAnswer = await tx.answer.findUnique({where: {id: question.acceptedAnswerId}})
+                    if (!previousAnswer) {
+                        throw new Error("Previously accepted answer was not found.")
+                    }
                     const answerAuthor = await tx.user.findUnique({where: {id: previousAnswer.authorId}})
                     // decrement the reputation point from the previous answer author
                     await tx.user.update({where: {id:answerAuthor.id}, data:{reputation: {decrement: 15}}})
