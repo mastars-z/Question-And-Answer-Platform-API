@@ -1,7 +1,7 @@
 import {prisma} from "../config/database.js"
 
 export async function getAllUsers(){
-    return prisma.user.findMany({select: {
+    return prisma.user.findMany({where: {role: {not: "DELETED"}} ,select: {
         id: true,
         fullName: true,
         email: true,
@@ -17,7 +17,7 @@ export async function blockUser(id, adminId) {
     if(!user){
         return null
     }
-    if(adminId === id){
+    if(adminId === id || user.role === "ADMIN" || user.role === "DELETED"){
         return {forbidden: true}
     }
     return prisma.user.update({where: {id}, data: {isBlocked: true}, select: {
