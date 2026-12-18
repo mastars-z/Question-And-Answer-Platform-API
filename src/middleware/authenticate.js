@@ -22,6 +22,13 @@ const authenticate = async (req, res, next) => {
       process.env.ACCESS_TOKEN_SECRET
     );
 
+    if (!decoded.userId || !Number.isInteger(decoded.userId)) {
+  return res.status(401).json({
+    success: false,
+    message: "Invalid access token",
+  });
+}
+
     // Find the user's current account information
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },

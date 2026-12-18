@@ -263,6 +263,7 @@ if (!user.isEmailVerified) {
 };
 
 
+
 // Refresh the access token
 const refreshAccessToken = async (req, res) => {
   try {
@@ -281,6 +282,14 @@ const refreshAccessToken = async (req, res) => {
       process.env.REFRESH_TOKEN_SECRET
     );
 
+    // Validate token payload
+    if (!decoded.userId || !Number.isInteger(decoded.userId)) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid refresh token",
+      });
+    }
+
     // Find the refresh token in the database
     const storedToken = await prisma.refreshToken.findUnique({
       where: { token: refreshToken },
@@ -298,24 +307,24 @@ const refreshAccessToken = async (req, res) => {
     }
 
     // Find the associated user
-const user = await prisma.user.findUnique({
-  where: { id: decoded.userId },
-});
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+    });
 
-if (!user || user.isBlocked) {
-  return res.status(403).json({
-    success: false,
-    message: "Account is unavailable",
-  });
-}
+    if (!user || user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Account is unavailable",
+      });
+    }
 
-// Check whether the user's email is verified
-if (!user.isEmailVerified) {
-  return res.status(403).json({
-    success: false,
-    message: "Please verify your email address before refreshing your token.",
-  });
-}
+    // Check whether the user's email is verified
+    if (!user.isEmailVerified) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email address before refreshing your token.",
+      });
+    }
 
     // Generate new tokens
     const newAccessToken = generateAccessToken(user);
@@ -324,13 +333,27 @@ if (!user.isEmailVerified) {
     const decodedNewRefreshToken = jwt.decode(newRefreshToken);
 
     // Rotate the refresh token in the database
-    await prisma.refreshToken.update({
-      where: { id: storedToken.id },
+    const rotationResult = await prisma.refreshToken.updateMany({
+      where: {
+        id: storedToken.id,
+        token: refreshToken,
+        revokedAt: null,
+        expiresAt: {
+          gt: new Date(),
+        },
+      },
       data: {
         token: newRefreshToken,
         expiresAt: new Date(decodedNewRefreshToken.exp * 1000),
       },
     });
+
+    if (rotationResult.count !== 1) {
+      return res.status(401).json({
+        success: false,
+        message: "Refresh token is invalid or already used",
+      });
+    }
 
     // Update the refresh token cookie
     res.cookie("refreshToken", newRefreshToken, {
@@ -351,13 +374,23 @@ if (!user.isEmailVerified) {
   } catch (error) {
     console.error("Refresh token error:", error);
 
-    return res.status(401).json({
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError" ||
+      error.name === "NotBeforeError"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired refresh token",
+      });
+    }
+
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired refresh token",
+      message: "Internal server error",
     });
   }
 };
-
 
 // Logout the user
 const logout = async (req, res) => {
@@ -398,8 +431,6 @@ const logout = async (req, res) => {
     });
   }
 };
-
-
 
 export {
   register,
