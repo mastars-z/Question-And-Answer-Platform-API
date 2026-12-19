@@ -93,7 +93,7 @@ The reputation system rewards users based on their contributions and community f
 - JWT Bearer authentication support.
 
 ## Technologies Used
-```
+
 | Technology | Purpose |
 |---|---|
 | Node.js | JavaScript runtime |
@@ -111,9 +111,9 @@ The reputation system rewards users based on their contributions and community f
 | Express Rate Limit | Rate limiting |
 | Git and GitHub | Version control |
 | Render | Backend and database hosting |
-```
-## Project Structure
 
+## Project Structure
+```text
 
 Question-And-Answer-Platform-API/
 │
@@ -205,7 +205,7 @@ Question-And-Answer-Platform-API/
 ├── package.json
 ├── prisma.config.ts
 └── README.md
-
+```
 ## API Endpoints
 
 
