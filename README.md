@@ -10,7 +10,7 @@ KnowledgeHub provides secure authentication, role-based authorization, accepted 
 |---|---|
 | **Live Backend API** | [KnowledgeHub API](https://knowledge-hub-api-wco5.onrender.com/) |
 | **Live Swagger Documentation** | [Explore API Documentation](https://knowledge-hub-api-wco5.onrender.com/api-docs/) |
-| **Render Web Service** | [Manage Backend Deployment](https://dashboard.render.com/) |
+| **Render Web Service** | [Manage Backend Deployment](https://dashboard.render.com/web/srv-dcinovavcj2c73a6hjp0) |
 | **Render PostgreSQL Database** | [Manage Database](https://dashboard.render.com/d/dpg-dcingq3l550s73aira20-a) |
 | **GitHub Repository** | [Question-And-Answer-Platform-API](https://github.com/mastars-z/Question-And-Answer-Platform-API) |
 
