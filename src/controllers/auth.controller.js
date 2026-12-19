@@ -27,12 +27,16 @@ const register = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-
+    const verificationToken = crypto.randomBytes(32).toString("hex")
+    const hashedToken = crypto.createHash("sha256").update(verificationToken).digest("hex")
+    const verificationExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const user = await prisma.user.create({
       data: {
         fullName,
         email,
         password: hashedPassword,
+        emailVerificationToken: hashedToken,
+        emailVerificationExpiry: verificationExpiry,
       },
       select: {
         id: true,
@@ -43,20 +47,24 @@ const register = async (req, res) => {
         createdAt: true,
       },
     });
-    const verificationToken = crypto.randomBytes(32).toString("hex")
-    const hashedToken = crypto.createHash("sha256").update(verificationToken).digest("hex")
+    
     await prisma.user.update({
       where: {id: user.id},
       data: {
         emailVerificationToken: hashedToken,
-        emailVerificationExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000)
+        emailVerificationExpiry: verificationExpiry
       }
     })
     const verificationLink = `${config.apiUrl}/api/v1/auth/verify-email?token=${verificationToken}`
-    await sendNotification(user.email, "Verify your KnowledgeHub account", `Hello ${user.fullName}, please verify your email using this link: ${verificationLink}`)
+    await sendNotification(user.email, "Verify your KnowledgeHub account", 
+                                      `Hello ${user.fullName}, please verify your email using this link: 
+                                      ${verificationLink}
+                                      This link expires in 24 hours.
+                                      If you did not create this account, please ignore this email.
+                                      `)
     return res.status(201).json({
       success: true,
-      message: "Registration successful",
+      message: "Registration successful. Please check your email to verify your account.",
       data: { user },
     });
   } catch (error) {
