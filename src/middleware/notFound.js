@@ -1,6 +1,5 @@
 export default function notFound(req, res, next){
-    return res.status(404).json({
-        success: false,
-        error: "Route not found."
-    })
+    const error = new Error(`Route not found: ${req.originalUrl}`);
+    error.statusCode = 404;
+    next(error);
 } 
